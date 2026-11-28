@@ -64,6 +64,34 @@
       parts[parts.length - 1]).join(" ");
   }
 
+  /* Inline marks inside note text: `code` and **bold**. Built as nodes, never
+     parsed as markup, so note content still cannot inject HTML. */
+  function inline(text) {
+    return String(text || "").split(/(`[^`]+`|\*\*[^*]+\*\*)/).filter(Boolean).map(function (part) {
+      if (/^`[^`]+`$/.test(part)) return el("code", { text: part.slice(1, -1) });
+      if (/^\*\*[^*]+\*\*$/.test(part)) return el("strong", { text: part.slice(2, -2) });
+      return part;
+    });
+  }
+
+  /* A note body block as plain prose, for word counts and the assistant.
+     A block is a paragraph string, or { h }, { list }, { table } or { code }.
+     Code is left out: it is not something to quote back as an answer. */
+  function blockText(block) {
+    var strip = function (t) { return String(t || "").replace(/`([^`]+)`/g, "$1").replace(/\*\*([^*]+)\*\*/g, "$1"); };
+    if (typeof block === "string") return strip(block);
+    if (!block || typeof block !== "object") return "";
+    if (block.h) return strip(block.h);
+    if (block.list) return block.list.map(strip).join(" ");
+    if (block.table) {
+      var head = block.table.head || [];
+      return (block.table.rows || []).map(function (row) {
+        return row.map(function (cell, c) { return (head[c] ? strip(head[c]) + ": " : "") + strip(cell); }).join(", ") + ".";
+      }).join(" ");
+    }
+    return "";
+  }
+
   function pad(n) { return String(n).padStart(2, "0"); }
 
   /* Months since the epoch, from a "2026.01" token. Null for anything else,
@@ -174,6 +202,7 @@
   window.DOM = {
     el: el, svg: svg, pad: pad, mount: mount, append: append,
     reveal: reveal, mailtoDraft: mailtoDraft, duration: duration,
-    monthIndex: monthIndex, accentTail: accentTail, shortName: shortName
+    monthIndex: monthIndex, accentTail: accentTail, shortName: shortName,
+    inline: inline, blockText: blockText
   };
 })(window);
