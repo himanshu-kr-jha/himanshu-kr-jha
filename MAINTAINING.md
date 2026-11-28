@@ -12,10 +12,10 @@ index-legacy.html   your previous dark-theme portfolio, kept for reference
 
 assets/
   portfolio-data.js   ← ALL CONTENT LIVES HERE
-  site.css            the "Training Run" design: tokens, layout, phone + tablet
-  fonts/              self-hosted IBM Plex Sans/Mono + Instrument Serif
+  site.css            the "Desk" design: light + dark tokens, layout, phone + tablet
+  fonts/              self-hosted Hanken Grotesk, JetBrains Mono and VT323
   theme.js            light/dark toggle, remembered per visitor
-  art.js              project drawings and project icons
+  art.js              drawings: folder covers, case-study figures, icons
   logos/              square company marks shown beside each post
   dom.js              tiny element builder shared by every page
   portfolio.js        draws index.html
@@ -29,10 +29,42 @@ worker/             optional LLM backend, inert until you deploy it
 tools/              the dossier build step, only needed with the backend
 ```
 
-## Add a project
+## How the home page is put together
+
+The home page is the **Desk**: a centred headline with paper cards around it,
+pastel project folders, an archive list, an About block with a kraft
+"toolbox", numbered tiles, experience, the assistant, an FAQ and contact.
+
+Facts (profile, projects, experience, notes, stats) live at the top of the
+data file as before. Everything that belongs only to this layout lives in the
+`desk` block: the top strip and badge, the paper cards, the strip of places
+and the stack, the folders, the About text and toolbox, the tiles and the FAQ.
+Text in `desk` may use `**bold**` and `` `code` ``.
+
+A card can point at a note with `note: "Start of the note's title"` instead of
+an `href`, so reordering `notes` never sends a card to the wrong page.
+
+## Add a project folder
+
+Add a block to `desk.folders`. `cover` names a drawing in `COVERS` in
+`assets/art.js` (`teamup`, `roller`, `defect`, `voter`, `facelock`,
+`insomnia`, `excavator`, `archive`); a new project needs its own cover there.
+`color` is one of `sage`, `sun`, `pink`, `sky`, `teal`, `lilac`, `peach`,
+`stone`. Set `project` to the title of its entry in `projects` so the archive
+does not list it twice.
+
+```js
+{ cover: "teamup", color: "sage", status: "Live at Cognecto", title: "TeamUp workspace",
+  bullets: ["…", "…", "…"], meta: "**500** users · **70 ms** p50",
+  href: "case.html?p=teamup" }
+```
+
+Eight folders fill two rows of four. Keep it to a multiple of four.
+
+## Add a project to the archive
 
 Copy any block inside `projects` in `assets/portfolio-data.js` and change the
-text. Numbering (`P-01`, `P-02`…) is automatic — don't hand-write it.
+text. Every project without a folder is listed in "Every other project".
 
 ```js
 {
@@ -46,21 +78,20 @@ text. Numbering (`P-01`, `P-02`…) is automatic — don't hand-write it.
 }
 ```
 
-`icon` is one of `excavator`, `clock`, `cube`, `moon`, `pin`, `sheet`, `car`.
+`icon` is one of `excavator`, `clock`, `cube`, `moon`, `pin`, `sheet`, `car`, `facelock`, `eye`, `globe`.
 Leave it out and the row simply has no icon. To add a new one, add a 24 × 24
 line drawing to `ICONS` in `assets/art.js`.
 
-## Promote a project to Selected work
+## Give a project a case study page
 
-Move it into `heroProjects` and give it `kicker`, `paras` (an array of
-paragraphs), `tags`, and `metrics`. The first metric is set in the accent
-colour.
+`heroProjects` holds the projects that have their own page. Give an entry
+`kicker`, `paras`, `tags` and `metrics`; the metrics become the facts row at
+the top of its case study, the first one in the accent colour. Point a folder
+at it with `href: "case.html?p=<slug>"`.
 
-`art` picks the drawing shown beside it and at the top of its case study:
-`segments`, `passes` or `site`. A new project needs its own drawing in
-`FIGURES` in `assets/art.js`; until then, leave `art` out and it shows its
-numbers alone. Three is the right number of featured
-projects; a fourth dilutes the other three.
+`art` picks the drawing at the top of its case study: `team`, `segments`,
+`passes` or `site`. A new project needs its own drawing in `FIGURES` in
+`assets/art.js`; until then, leave `art` out.
 
 ## Add a case study
 
@@ -147,20 +178,22 @@ Only group posts that were actually back to back. Two separate stints at the
 same company, years apart, are two blocks — grouping them would claim a
 continuity that didn't happen.
 
-## The hero, the strip and the loss curve
+## The hero, tiles and experience
 
-- `profile.headlineAccent` is the closing words of the headline, set in
-  italic accent. `contact.headingAccent` does the same for the contact
-  heading. Both must match the end of their heading exactly, or are ignored.
-- `stats` is the four-figure strip under the hero.
-- The status pill above the headline shows whichever post has "present" in
-  its period.
-- `education` is checkpoint 00 in Experience and the first dot on the loss
-  curve. Every other dot is a post from `experience`, placed by its start
-  date — add a job and the curve gains a checkpoint on its own.
-
-The page draws every post as its own checkpoint (`ckpt-04 · latest` down to
-`ckpt-00 · init`), including posts grouped under one company's `roles`.
+- `profile.headlineAccent` is the closing word of the headline, set in the
+  pixel face. `contact.headingAccent` does the same for the contact heading.
+  Both must match the end of their heading exactly, or are ignored.
+- `desk.papers` are the cards around the headline: the first two sit in
+  front, the last two are faded. `desk.meter` is the dark pill. They show on
+  wide screens only.
+- `desk.tiles` are the numbered tiles. `icon` is one of `doc`, `cone`, `bars`,
+  `map`, `nodes`, `case`, `chat`, `ask` (`TILE_ICONS` in `assets/art.js`);
+  `color` is any colour, or `paper` / `ink` for the plain and inverted tiles.
+- `desk.about.toolbox` holds up to five notes; `icon` is one of `lines`,
+  `frame`, `track`, `stack`, `page`.
+- `stats` is the four-figure row at the top of Experience.
+- Every post in `experience` is its own card, newest first, and the one with
+  "present" in its period is marked CURRENT. `education` is the last card.
 
 ## Update the résumé
 
@@ -227,10 +260,15 @@ Then open <http://localhost:8777/>.
 
 ## Design source
 
-The visual language is the **Training Run** design ("Portfolio — Training
-Run", desktop and mobile boards). `assets/site.css` carries its tokens at the
-top — retune the `:root` block (and its dark twin) to reskin the whole site,
-and don't hard-code a colour or font that a token already covers.
+The visual language is the **Desk** design: a calm grey desk, paper cards,
+pastel folders, tactile buttons with a pressed bottom edge, small monospace
+labels and one pixel-font word. `assets/site.css` carries its tokens at the
+top. Retune the `:root` block and its dark twin (written twice: once for the
+system setting, once for the toggle) to reskin the whole site, and don't
+hard-code a colour or font that a token already covers.
+
+The pastel folders and tiles keep dark text in both themes and are dimmed a
+little in dark mode by `--pastel-filter`.
 
 Light or dark follows the visitor's system until they press the toggle; the
 choice is then remembered in their browser.

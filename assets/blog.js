@@ -28,7 +28,8 @@
   var i = currentIndex();
   var note = NOTES[i] || {};
   var body = note.body || [];
-  var words = body.join(" ").split(/\s+/).filter(Boolean).length;
+  var inline = window.DOM.inline;
+  var words = body.map(window.DOM.blockText).join(" ").split(/\s+/).filter(Boolean).length;
 
   document.title = (note.title || "Writing") + " | " + (PROFILE.name || "");
   var description = document.querySelector('meta[name="description"]');
@@ -58,9 +59,33 @@
   set("note-by", "By " + (PROFILE.name || ""));
   set("note-read", words ? "~" + Math.max(1, Math.round(words / 200)) + " min read" : "");
 
-  mount("note-paragraphs", body.map(function (p) {
-    return el("p", { text: p });
-  }));
+  /* A block is a paragraph string, or { h }, { list, ordered }, { table: { head, rows } }
+     or { code }. Tables scroll sideways inside their own box on a phone. */
+  function block(b) {
+    if (typeof b === "string") return el("p", null, inline(b));
+    if (b.h) return el("h2", null, inline(b.h));
+    if (b.list) {
+      return el(b.ordered ? "ol" : "ul", null, b.list.map(function (item) {
+        return el("li", null, inline(item));
+      }));
+    }
+    if (b.table) {
+      return el("div", { class: "note-table", role: "region", tabindex: "0", "aria-label": "Table" }, [
+        el("table", null, [
+          b.table.head ? el("thead", null, el("tr", null, b.table.head.map(function (c) {
+            return el("th", { scope: "col" }, inline(c));
+          }))) : null,
+          el("tbody", null, (b.table.rows || []).map(function (row) {
+            return el("tr", null, row.map(function (c) { return el("td", null, inline(c)); }));
+          }))
+        ])
+      ]);
+    }
+    if (b.code) return el("pre", { tabindex: "0" }, el("code", { text: b.code }));
+    return null;
+  }
+
+  mount("note-paragraphs", body.map(block));
 
   /* Every other note, in order, starting after this one. */
   var others = [];
@@ -94,6 +119,6 @@
 
   window.DOM.reveal([
     ".note-meta", ".note-title", ".note-lede", ".byline",
-    ".note-body p", ".reply", ".more-notes a"
+    ".note-body > *", ".reply", ".more-notes a"
   ]);
 })(window, document);

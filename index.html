@@ -29,8 +29,8 @@
     content="AI Engineer building backend, computer vision and cloud infrastructure. Selected work, experience, writing and a resume.">
   <meta name="twitter:image"
     content="https://raw.githubusercontent.com/himanshu-kr-jha/portfolio-himanshu/refs/heads/main/thumbnail.png">
-  <meta name="theme-color" content="#F3F0E8" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#121412" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F6F6F7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111113" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="logo-color.svg">
   <script type="application/ld+json">
   {
@@ -68,8 +68,7 @@
     ]
   }
   </script>
-  <link rel="preload" href="assets/fonts/instrument-serif-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/ibm-plex-sans-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
   <script src="assets/theme.js"></script>
   <link rel="stylesheet" href="assets/site.css">
 </head>
@@ -77,128 +76,108 @@
 <body>
   <a class="skip" href="#main">Skip to content</a>
 
+  <div class="announce" id="announce" hidden></div>
+
   <header class="topbar">
     <div class="wrap topbar-inner">
-      <a class="brand" href="#hero">
+      <a class="brand" href="#top" aria-label="Home">
+        <svg class="brand-mark" width="22" height="18" viewBox="0 0 44 36" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2" width="26" height="20" rx="2"/><rect x="16" y="14" width="26" height="20" rx="2" class="fill-paper"/></g><rect x="19" y="17" width="9" height="7" fill="none" stroke="var(--blue)" stroke-width="1.8"/></svg>
         <span class="brand-name" id="brand-name"></span>
-        <span class="brand-run" id="brand-run"></span>
+        <span class="brand-tag">AI ENG</span>
       </a>
       <nav class="topnav" id="topnav" aria-label="Sections">
-        <a href="#experience">Experience</a>
         <a href="#work">Work</a>
-        <a href="#more">Projects</a>
-        <a href="#skills">Skills</a>
-        <a href="#writing">Writing</a>
+        <a href="#about">About</a>
+        <a href="#more">Writing</a>
+        <a href="#experience">Experience</a>
         <a href="#ask">Ask</a>
         <a href="#contact">Contact</a>
       </nav>
       <div class="top-actions">
         <button type="button" class="theme-btn" data-theme-toggle aria-label="Switch colour theme">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
-            aria-hidden="true">
-            <path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"></path>
-          </svg><span data-theme-label>Dark</span>
+          <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"></path></svg>
+          <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+          <span class="sr" data-theme-label>Dark</span>
         </button>
-        <a class="btn btn-ink" id="top-resume" href="Himanshu-Kumar-Jha-Resume.pdf" target="_blank"
-          rel="noopener">Résumé</a>
+        <a class="btn btn-light btn-sm" id="top-resume" href="Himanshu-Kumar-Jha-Resume.pdf" target="_blank" rel="noopener">Resume</a>
       </div>
     </div>
   </header>
 
   <main id="main">
-    <div class="wrap">
-      <noscript>
-        <p class="noscript-note">This page draws itself from <code>assets/portfolio-data.js</code> in the browser.
-          Without JavaScript, the résumé linked above carries the same content —
-          or write to himanshukrjha004@gmail.com.</p>
-      </noscript>
+    <noscript>
+      <div class="wrap"><p class="noscript-note">This page draws itself from <code>assets/portfolio-data.js</code> in the browser.
+        Without JavaScript, the resume linked above carries the same content, or write to himanshukrjha004@gmail.com.</p></div>
+    </noscript>
 
-      <section id="hero" class="hero">
-        <div class="hero-copy">
-          <div class="hero-id">
-            <span class="status" id="hero-status"></span>
-            <div class="hero-kicker" id="hero-kicker"></div>
-          </div>
-          <h1 class="hero-title" id="hero-title"></h1>
-          <p class="hero-pitch" id="hero-pitch"></p>
-          <p class="hero-summary" id="hero-summary"></p>
-          <div class="hero-actions">
-            <a class="btn btn-accent" id="hero-mail" href="#contact">Email me</a>
-            <div class="hero-actions-sub">
-              <a class="btn btn-line" id="hero-github" href="#" target="_blank" rel="noopener">GitHub</a>
-              <a class="btn btn-line" id="hero-linkedin" href="#" target="_blank" rel="noopener">LinkedIn</a>
-            </div>
-          </div>
+    <section class="hero" id="top">
+      <div class="papers" id="hero-papers" aria-hidden="true"></div>
+      <div class="wrap hero-copy">
+        <a class="badge" id="hero-badge" hidden></a>
+        <h1 class="hero-title" id="hero-title"></h1>
+        <p class="hero-lede" id="hero-lede"></p>
+        <div class="hero-actions">
+          <a class="btn btn-dark" href="#work">See the work →</a>
+          <a class="btn btn-ghost" id="hero-resume" href="Himanshu-Kumar-Jha-Resume.pdf" target="_blank" rel="noopener">Download resume ↓</a>
         </div>
+      </div>
+    </section>
 
-        <figure class="loss" id="loss">
-          <div class="loss-head">
-            <span>career / loss</span>
-            <div class="loss-legend" aria-hidden="true">
-              <span><i class="swatch-train"></i>train</span>
-              <span><i class="swatch-val"></i>val</span>
-            </div>
-          </div>
-          <div id="loss-plot"></div>
-          <figcaption class="loss-caption" id="loss-caption"></figcaption>
-        </figure>
-      </section>
+    <section class="strip" aria-label="Where the work has run">
+      <div class="wrap">
+        <div class="eyebrow">Built at and published with</div>
+        <div class="marks" id="marks"></div>
+      </div>
+      <div class="marquee" aria-hidden="true"><div class="track" id="stack-track"></div></div>
+    </section>
 
-      <section class="stats" id="stats" aria-label="At a glance"></section>
+    <section class="section" id="work">
+      <div class="wrap">
+        <div class="sec-head"><div class="eyebrow">Pick a project</div><h2>Choose where to start</h2></div>
+        <div class="folders" id="folders"></div>
+      </div>
+    </section>
 
-      <section id="experience" class="section">
-        <div class="sec-head">
-          <span class="sec-code">01 checkpoints</span>
-          <h2>Experience, saved every epoch</h2>
+    <section class="section" id="archive">
+      <div class="wrap">
+        <div class="sec-head"><div class="eyebrow">The archive</div><h2>Every other project</h2></div>
+        <div class="archive" id="project-rows"></div>
+      </div>
+    </section>
+
+    <section class="about" id="about">
+      <div class="wrap about-inner">
+        <div class="about-copy">
+          <div class="eyebrow">About</div>
+          <div class="about-paras" id="about-paras"></div>
+          <dl class="specs" id="specs-list"></dl>
+          <div class="sig" id="about-sig"></div>
         </div>
-        <div id="exp-list"></div>
-      </section>
+        <div class="toolbox" id="toolbox" role="img" aria-label="What I work on"></div>
+      </div>
+    </section>
 
-      <section id="work" class="section">
-        <div class="sec-head">
-          <span class="sec-code">02 eval</span>
-          <h2>Selected work, scored on what it shipped</h2>
-        </div>
-        <div id="work-list"></div>
-      </section>
+    <section class="section" id="more">
+      <div class="wrap">
+        <div class="sec-head"><div class="eyebrow">Beyond the projects</div><h2>Everything else on <span class="pix">hkjha.</span></h2></div>
+        <div class="tiles" id="tiles"></div>
+      </div>
+    </section>
 
-      <section id="more" class="section">
-        <div class="sec-head">
-          <span class="sec-code">03 ablations</span>
-          <h2>Other runs worth logging</h2>
-        </div>
-        <div class="abl">
-          <div class="abl-head" aria-hidden="true">
-            <span>run</span><span>project</span><span>stack</span><span>result</span><span>link</span>
-          </div>
-          <div id="project-rows"></div>
-        </div>
-      </section>
+    <section class="section" id="experience">
+      <div class="wrap">
+        <div class="sec-head"><div class="eyebrow">Experience</div><h2>Where the work happened</h2></div>
+        <div class="proof" id="stats"></div>
+        <div class="jobs" id="exp-list"></div>
+      </div>
+    </section>
 
-      <section id="skills" class="section weights">
-        <div class="sec-head weights-head">
-          <span class="sec-code">04 weights</span>
-          <h2>What the model has learned</h2>
-        </div>
-        <dl class="weights-list" id="specs-list"></dl>
-      </section>
-
-      <section id="writing" class="section">
-        <div class="sec-head">
-          <span class="sec-code">05 logs</span>
-          <h2>Field notes from the run</h2>
-        </div>
-        <div class="logs" id="notes-grid"></div>
-      </section>
-
-      <section id="ask" class="section">
-        <div class="sec-head">
-          <span class="sec-code">06 inference</span>
-          <h2>Ask the model about me</h2>
-        </div>
+    <section class="section" id="ask">
+      <div class="wrap">
+        <div class="sec-head"><div class="eyebrow">Assistant</div><h2>Ask about my work</h2></div>
         <div class="ask">
           <div class="ask-head">
-            <span class="live">prompt</span>
+            <span class="live-dot">online</span>
             <span>answers drawn only from this page</span>
           </div>
           <div class="ask-log" id="ask-log" role="log" aria-live="polite"></div>
@@ -207,51 +186,49 @@
             <form class="ask-form" id="ask-form">
               <input id="ask-input" name="q" class="input" autocomplete="off"
                 aria-label="Ask a question about my work" placeholder="Ask a question about my work…">
-              <button type="submit" class="btn btn-ink" id="ask-send">Ask</button>
+              <button type="submit" class="btn btn-dark" id="ask-send">Ask</button>
             </form>
             <span class="ask-note" id="ask-note"></span>
           </div>
         </div>
-      </section>
-    </div>
+      </div>
+    </section>
 
-    <section id="contact" class="serve">
-      <div class="wrap serve-inner">
-        <div class="serve-copy">
-          <span class="sec-code">07 serve</span>
-          <div class="serve-status" id="contact-availability"></div>
-          <h2 class="serve-title" id="contact-heading"></h2>
-          <p class="serve-body" id="contact-body"></p>
-          <div class="serve-links" id="contact-links"></div>
+    <section class="wrap faq" id="faq">
+      <div><div class="eyebrow">FAQ</div><h2>Questions people ask before writing.</h2></div>
+      <div id="faq-list"></div>
+    </section>
+
+    <section class="wrap" id="contact">
+      <div class="closing">
+        <div class="closing-copy">
+          <div class="eyebrow" id="contact-availability"></div>
+          <h2 class="closing-title" id="contact-heading"></h2>
+          <p class="closing-body" id="contact-body"></p>
+          <div class="email-row">
+            <span class="email" id="contact-email"></span>
+            <button type="button" class="btn btn-dark btn-sm" id="copy-email">Copy email</button>
+          </div>
+          <div class="closing-links" id="contact-links"></div>
         </div>
-        <form class="serve-form" id="contact-form">
-          <label class="field">
-            <span>Name</span>
-            <input name="name" class="input" autocomplete="name" required>
-          </label>
-          <label class="field">
-            <span>Email</span>
-            <input name="email" type="email" class="input" autocomplete="email" required>
-          </label>
-          <label class="field">
-            <span>What are you working on?</span>
-            <textarea name="message" rows="5" class="input" required></textarea>
-          </label>
+        <form class="contact-form" id="contact-form">
+          <label class="field"><span>Name</span><input name="name" class="input" autocomplete="name" required></label>
+          <label class="field"><span>Email</span><input name="email" type="email" class="input" autocomplete="email" required></label>
+          <label class="field"><span>What are you working on?</span><textarea name="message" rows="4" class="input" required></textarea></label>
           <!-- Honeypot: real people never see it, bots fill it in. -->
-          <input type="checkbox" name="botcheck" class="botcheck" tabindex="-1" autocomplete="off"
-            aria-hidden="true">
-          <button type="submit" class="btn btn-ink" id="contact-submit">Send message</button>
+          <input type="checkbox" name="botcheck" class="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <button type="submit" class="btn btn-dark" id="contact-submit">Send message →</button>
           <span class="form-note" id="form-note" role="status" aria-live="polite"></span>
-          <a class="btn btn-line" id="form-fallback" href="#" hidden>Open in your mail app instead</a>
+          <a class="btn btn-light" id="form-fallback" href="#" hidden>Open in your mail app instead</a>
         </form>
       </div>
     </section>
   </main>
 
-  <footer class="foot is-panel">
-    <div class="wrap foot-inner">
-      <span id="foot-credit">© 2026 Himanshu Kumar Jha</span>
-      <span class="foot-tag">training continues</span>
+  <footer class="foot">
+    <div class="wrap">
+      <div class="foot-cols" id="foot-cols"></div>
+      <div class="foot-base"><span id="foot-credit">© 2026 Himanshu Kumar Jha</span><span>Built for people who read the numbers.</span></div>
     </div>
   </footer>
 

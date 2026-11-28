@@ -1,32 +1,34 @@
-/* The portfolio page. Draws index.html from window.PORTFOLIO_DATA. */
+/* The portfolio page: the "Desk" design. Draws index.html from
+   window.PORTFOLIO_DATA. Facts come from the top of the data file; the
+   layout's own content (covers, tiles, toolbox, FAQ) from its `desk` block. */
 (function (window, document) {
   "use strict";
 
   var el = window.DOM.el;
-  var svg = window.DOM.svg;
   var pad = window.DOM.pad;
   var mount = window.DOM.mount;
+  var inline = window.DOM.inline;
   var duration = window.DOM.duration;
-  var monthIndex = window.DOM.monthIndex;
   var ART = window.PortfolioArt;
 
   var DATA = window.PORTFOLIO_DATA || {};
   var PROFILE = DATA.profile || {};
+  var DESK = DATA.desk || {};
 
   var SUGGESTIONS = [
     "What is he building at Cognecto?",
-    "Which projects used computer vision?",
+    "How does TeamUp work?",
     "Is he available for freelance work?",
     "What has he written about lately?"
   ];
 
-  /* Two captions, because the page must not claim to be doing something it
-     isn't. Which one shows depends on which engine actually answered — see
-     assets/ask-config.js. */
   var ASK_NOTE_OFFLINE = "";
-  var ASK_NOTE_REMOTE = "Answers come from an assistant that reads only this page — it won't answer anything else.";
-  var ASK_EMPTY = "Ask anything about my work, experience or projects — what I built at Cognecto, how the "
-    + "voter-segmentation engine works, which stacks I've shipped. I only answer from what's on this page.";
+  var ASK_NOTE_REMOTE = "Answers come from an assistant that reads only this page. It won't answer anything else.";
+  var ASK_EMPTY = "Ask anything about my work, experience or projects: what I built at Cognecto, how TeamUp "
+    + "holds 500 users, how the roller-pass check worked. I only answer from what's on this page.";
+
+  /* Pastel names used by folders. Text on them is always dark, in both themes. */
+  var PASTEL = { sage: 1, sun: 1, pink: 1, sky: 1, teal: 1, lilac: 1, peach: 1, stone: 1 };
 
   function set(id, text) {
     var node = document.getElementById(id);
@@ -34,25 +36,30 @@
     return node;
   }
 
-  function href(id, url) {
-    var node = document.getElementById(id);
-    if (!node) return;
-    if (url) node.setAttribute("href", url);
-    else node.remove();
+  function isExternal(url) { return /^https?:/i.test(url || ""); }
+
+  /* A link into the writing: by the start of a note's title, so reordering
+     the notes never points a card at the wrong one. */
+  function noteLink(prefix) {
+    var notes = DATA.notes || [];
+    for (var i = 0; i < notes.length; i++) {
+      if (String(notes[i].title || "").indexOf(prefix) === 0) return (notes[i].href || "blog.html") + "?note=" + i;
+    }
+    return "#more";
   }
 
-  function noteHref(note, i) {
-    return (note.href || "blog.html") + "?note=" + i;
+  function target(item) {
+    return item.note ? noteLink(item.note) : (item.href || "#");
   }
 
-  function startOf(period) {
-    return String(period || "").split(/[—–-]/)[0].trim();
+  function linkAttrs(url, attrs) {
+    attrs = attrs || {};
+    attrs.href = url;
+    if (isExternal(url)) { attrs.target = "_blank"; attrs.rel = "noopener"; }
+    return attrs;
   }
 
-  /* ── Experience, flattened ───────────────────────────────────────────────
-     The data groups several posts at one company into a single stint. The
-     page draws every post as its own checkpoint, newest first — the run is
-     the sequence of posts, and a promotion is a checkpoint like any other. */
+  /* ── Experience, flattened: every post is its own card, newest first ─── */
 
   function postPlace(place, orgPlace) {
     if (!place) return orgPlace || "";
@@ -65,24 +72,30 @@
     (DATA.experience || []).forEach(function (e) {
       if (e.roles && e.roles.length) {
         e.roles.forEach(function (r) {
-          out.push({
-            role: r.role, intern: /intern/i.test(r.type || ""), org: e.org, logo: e.logo,
-            period: r.period, place: postPlace(r.place, e.place),
-            bullets: r.bullets || [], tags: r.tags || []
-          });
+          out.push({ role: r.role, type: r.type || "", org: e.org, logo: e.logo, period: r.period,
+            place: postPlace(r.place, e.place), bullets: r.bullets || [], tags: r.tags || [] });
         });
       } else {
-        out.push({
-          role: String(e.role || "").replace(/,?\s*intern$/i, ""), intern: /intern$/i.test(e.role || ""),
-          org: e.org, logo: e.logo, period: e.period, place: e.place,
-          bullets: e.bullets || [], tags: e.tags || []
-        });
+        var intern = /intern$/i.test(e.role || "");
+        out.push({ role: String(e.role || "").replace(/,?\s*intern$/i, ""), type: intern ? "Internship" : "",
+          org: e.org, logo: e.logo, period: e.period, place: e.place, bullets: e.bullets || [], tags: e.tags || [] });
       }
     });
     return out;
   }
 
-  /* ── top bar ──────────────────────────────────────────────────────────── */
+  /* ── the strip across the top, and the bar ────────────────────────────── */
+
+  function renderAnnounce() {
+    var a = DESK.announcement;
+    var bar = document.getElementById("announce");
+    if (!bar || !a) return;
+    mount(bar, el("div", { class: "wrap" }, [
+      el("span", { class: "live", text: "LIVE" }),
+      el("a", linkAttrs(a.href, {}), [a.text, el("span", { class: "dim", text: a.label })])
+    ]));
+    bar.removeAttribute("hidden");
+  }
 
   function renderTopbar() {
     var name = document.getElementById("brand-name");
@@ -92,327 +105,216 @@
         el("span", { class: "short", text: window.DOM.shortName(PROFILE.name) })
       ]);
     }
-    var now = new Date();
-    set("brand-run", "run " + now.getFullYear() + "." + pad(now.getMonth() + 1));
-    href("top-resume", PROFILE.resumeUrl);
+    ["top-resume", "hero-resume"].forEach(function (id) {
+      var node = document.getElementById(id);
+      if (node && PROFILE.resumeUrl) node.setAttribute("href", PROFILE.resumeUrl);
+    });
   }
 
   /* ── hero ─────────────────────────────────────────────────────────────── */
 
   function renderHero() {
-    var posts = flatPosts();
-    var live = posts.filter(function (p) { return /present|now|current/i.test(p.period || ""); })[0];
-
-    var status = document.getElementById("hero-status");
-    if (status) {
-      if (live) {
-        mount(status, [el("i", { "aria-hidden": "true" }), el("span", { class: "status-lead", text: "training · " }),
-          live.role + " at " + live.org]);
-      } else {
-        status.remove();
-      }
+    var b = DESK.badge;
+    var badge = document.getElementById("hero-badge");
+    if (badge && b) {
+      badge.setAttribute("href", b.href);
+      mount(badge, [el("span", { class: "live", text: "LIVE" }), el("span", { text: b.text }), el("b", { text: b.label })]);
+      badge.removeAttribute("hidden");
     }
-    set("hero-kicker", (PROFILE.kicker || []).join(" · "));
-    mount("hero-title", window.DOM.accentTail(PROFILE.headline, PROFILE.headlineAccent));
-    set("hero-pitch", PROFILE.pitch);
-    set("hero-summary", PROFILE.summary);
-    href("hero-mail", PROFILE.email ? "mailto:" + PROFILE.email : "#contact");
-    href("hero-github", PROFILE.github);
-    href("hero-linkedin", PROFILE.linkedin);
-  }
 
-  /* ── the loss curve ───────────────────────────────────────────────────────
-     One checkpoint per post, plus education as checkpoint 00, placed on a
-     timeline by start date. The curve itself is decoration — a seeded,
-     noisy exponential, so it looks the same on every visit — but every dot
-     and every date on it comes from the data. */
+    var title = window.DOM.accentTail(PROFILE.headline, PROFILE.headlineAccent);
+    if (title.length === 2) title[1].className = "pix";
+    mount("hero-title", title);
+    mount("hero-lede", inline(DESK.lede || PROFILE.pitch));
 
-  var PLOT = { left: 56, right: 540, top: 36, bottom: 262, width: 580, height: 300 };
-
-  function lossCurve(t) {
-    var k = 3.2;
-    return 37 + 191 * (1 - Math.exp(-k * t)) / (1 - Math.exp(-k));
-  }
-
-  function seeded(seed) {
-    return function () {
-      seed = (seed * 16807) % 2147483647;
-      return seed / 2147483647 - 0.5;
-    };
-  }
-
-  function pathOf(xs, ys) {
-    return xs.map(function (x, i) {
-      return (i ? "L" : "M") + x.toFixed(1) + " " + ys[i].toFixed(1);
-    }).join(" ");
-  }
-
-  function renderLoss() {
-    var figure = document.getElementById("loss");
-    var edu = DATA.education;
-    var points = [];
-    if (edu && edu.started) {
-      points.push({ date: edu.started, label: edu.short || edu.degree || "" });
-    }
-    flatPosts().reverse().forEach(function (p) {
-      var label = p.role + (p.intern ? " intern" : "") + " · " + p.org;
-      var live = /present|now|current/i.test(p.period || "");
-      points.push({ date: startOf(p.period), label: live ? label + " — still training" : label });
+    var papers = (DESK.papers || []).map(function (p, i) {
+      var Tag = p.note || p.href ? "a" : "div";
+      var attrs = { class: "paper p" + (i + 1), tabindex: "-1" };
+      if (Tag === "a") attrs.href = target(p);
+      return el(Tag, attrs, [
+        p.tag ? el("span", { class: "paper-tag", text: p.tag }) : el("div", { class: "eyebrow", text: p.kicker }),
+        el("h4", { text: p.title }),
+        el("p", { text: p.body }),
+        p.foot ? el("p", { class: "paper-foot", text: p.foot }) : null
+      ]);
     });
-    points = points.filter(function (p) { return monthIndex(p.date) !== null; });
-    if (!points.length) {
-      if (figure) figure.remove();
-      return;
+    var m = DESK.meter;
+    if (m) {
+      papers.push(el("div", { class: "meter" }, [
+        el("span", { class: "k", text: m.label }),
+        el("span", { class: "bars" }, [0, 1, 2, 3, 4, 5, 6].map(function (n) { return el("i", { class: n > 4 ? "o" : null }); })),
+        el("b", { text: m.value })
+      ]));
     }
+    mount("hero-papers", papers);
+  }
 
-    var today = new Date();
-    var firstYear = Number(String(points[0].date).slice(0, 4));
-    var m0 = firstYear * 12;
-    var m1 = Math.max(today.getFullYear() * 12 + today.getMonth(), monthIndex(points[points.length - 1].date) + 1);
-    var span = PLOT.right - PLOT.left;
-    function xAt(m) { return PLOT.left + (m - m0) / (m1 - m0) * span; }
+  /* ── the strip of places and the stack ────────────────────────────────── */
 
-    /* 61 samples of a noisy decay; val sits above train and closes the gap. */
-    var rand = seeded(20220801);
-    var xs = [], train = [], val = [];
-    for (var i = 0; i <= 60; i++) {
-      var t = i / 60;
-      var smooth = lossCurve(t);
-      xs.push(PLOT.left + t * span);
-      train.push(smooth + rand() * 12 * (1 - 0.45 * t));
-      val.push(smooth - (27 - 10 * t) + rand() * 10);
-    }
-    function trainAt(x) {
-      var f = (x - PLOT.left) / span * 60;
-      var a = Math.max(0, Math.min(60, Math.floor(f)));
-      var b = Math.min(60, a + 1);
-      return train[a] + (train[b] - train[a]) * (f - a);
-    }
+  function renderStrip() {
+    mount("marks", (DESK.marks || []).map(function (m) {
+      var mark = m.style === "dot" ? el("i", { class: "dot", style: "background:" + m.color })
+        : m.style === "ring" ? el("i", { class: "dot round", style: "background:" + m.color }) : null;
+      return el("span", { class: "mark mark-" + (m.style || "plain"), style: m.style === "brand" ? "color:" + m.color : null },
+        [mark, m.name]);
+    }));
+    var stack = DESK.stack || [];
+    /* Written twice so the loop is seamless. */
+    mount("stack-track", stack.concat(stack).map(function (t) { return el("span", { text: t }); }));
+  }
 
-    var grid = [36, 92, 148, 205, 262].map(function (y, n) {
-      return svg("line", { x1: PLOT.left, y1: y, x2: PLOT.right, y2: y, class: n % 2 ? "minor" : null });
-    });
+  /* ── project folders ──────────────────────────────────────────────────── */
 
-    var years = [];
-    var lastYear = Math.floor(m1 / 12);
-    for (var y = firstYear; y <= lastYear; y++) {
-      var x = xAt(y * 12);
-      if (x > PLOT.right) break;
-      years.push(svg("text", {
-        x: x, y: 290, class: "axis" + ((y - firstYear) % 2 ? " minor" : ""),
-        "text-anchor": y === firstYear ? "start" : (x > PLOT.right - 30 ? "end" : "middle"),
-        text: String(y)
-      }));
-    }
-
-    var last = points.length - 1;
-    var dots = [], nums = [];
-    points.forEach(function (p, n) {
-      var cx = xAt(monthIndex(p.date));
-      var cy = trainAt(cx);
-      var isNow = n === last;
-      dots.push(svg("circle", { cx: cx.toFixed(1), cy: cy.toFixed(1), r: isNow ? 6 : 5, class: "ck" + (isNow ? " is-now" : "") }));
-      var lx = n === 0 ? cx + 12 : (isNow ? Math.min(cx - 8, PLOT.right - 16) : cx - 7);
-      var ly = n === 0 ? cy - 7 : (isNow ? cy + 24 : cy - 14);
-      nums.push(svg("text", { x: lx.toFixed(1), y: ly.toFixed(1), class: "ck-num", text: pad(n) }));
-    });
-
-    mount("loss-plot", svg("svg", {
-      viewBox: "0 0 " + PLOT.width + " " + PLOT.height, role: "img",
-      "aria-label": "A loss curve falling from " + firstYear + " to " + lastYear
-        + ", with " + points.length + " checkpoints marking each step"
-    }, [
-      svg("g", { class: "grid" }, grid),
-      svg("text", { x: 10, y: 40, class: "axis y", text: "idea" }),
-      svg("text", { x: 10, y: 266, class: "axis y", text: "prod" }),
-      years,
-      svg("path", { class: "val", d: pathOf(xs, val) }),
-      svg("path", { class: "train", d: pathOf(xs, train), pathLength: 1200 }),
-      dots,
-      nums
-    ]));
-
-    mount("loss-caption", points.map(function (p, n) {
-      return el("div", { class: "ck-row" + (n === last ? " is-now" : "") }, [
-        el("span", { class: "n", text: pad(n) }),
-        el("span", { class: "d", text: p.date }),
-        el("span", { class: "l", text: p.label })
+  function renderFolders() {
+    mount("folders", (DESK.folders || []).map(function (f) {
+      var url = target(f);
+      var ext = isExternal(url);
+      return el("a", linkAttrs(url, { class: "fcard" + (PASTEL[f.color] ? " c-" + f.color : "") }), [
+        el("div", { class: "cover" }, [el("div", { class: "tab" }), ART ? ART.cover(f.cover) : null]),
+        f.status ? el("span", { class: "soon", text: f.status }) : null,
+        el("h3", { text: f.title }),
+        el("ul", null, (f.bullets || []).map(function (b) { return el("li", { text: b }); })),
+        f.meta ? el("span", { class: "meta" }, inline(f.meta)) : null,
+        el("span", { class: "open" }, [f.linkLabel || "Open", el("span", { text: ext ? "↗" : "→" })])
       ]);
     }));
   }
 
-  /* ── the strip under the hero ─────────────────────────────────────────── */
-
-  function renderStats() {
-    var stats = DATA.stats || [];
-    if (!stats.length) {
-      var strip = document.getElementById("stats");
-      if (strip) strip.remove();
+  /* Every project not already on a folder, as quiet rows. */
+  function renderArchive() {
+    var shown = {};
+    (DESK.folders || []).forEach(function (f) { if (f.project) shown[f.project] = true; });
+    var rows = (DATA.projects || []).filter(function (p) { return !shown[p.title]; });
+    if (!rows.length) {
+      var section = document.getElementById("archive");
+      if (section) section.remove();
       return;
     }
-    mount("stats", stats.map(function (s) {
-      return el("div", { class: "stat" }, [
-        el("div", { class: "stat-value" }, [
-          s.value,
-          s.small ? el("small", { text: s.small }) : null,
-          s.accent ? el("span", { class: "accent", text: s.accent }) : null
+    mount("project-rows", rows.map(function (p) {
+      var icon = ART && ART.icon(p.icon);
+      return el(p.link ? "a" : "div", p.link ? linkAttrs(p.link, { class: "arow" }) : { class: "arow" }, [
+        el("span", { class: "icon-tile" }, icon),
+        el("span", { class: "arow-main" }, [
+          el("span", { class: "arow-title", text: p.title }),
+          el("span", { class: "arow-detail", text: p.detail })
         ]),
-        el("div", { class: "stat-label", text: s.label })
+        el("span", { class: "arow-stack", text: p.stack }),
+        el("span", { class: "arow-result", text: p.metric }),
+        el("span", { class: "arow-go", text: p.link ? (p.linkLabel || "Open") + " ↗" : "" })
       ]);
     }));
   }
 
-  /* ── 01 · checkpoints ─────────────────────────────────────────────────── */
+  /* ── about and the toolbox ────────────────────────────────────────────── */
 
-  function logoTile(src, org) {
-    if (!src) return null;
-    return el("span", { class: "logo-tile" }, el("img", { src: src, alt: org + " logo", width: 44, height: 44, loading: "lazy" }));
-  }
+  var NOTE_SPOTS = [[17, 22], [56, 17], [22, 47], [52, 57], [24, 71]];
 
-  function ckptBody(title, org, bullets, logo) {
-    return el("div", { class: "ckpt-body" }, [
-      el("div", { class: "ckpt-head" }, [
-        logoTile(logo, org),
-        el("h3", { class: "ckpt-title" }, [title, " ", el("span", { class: "org", text: "· " + org })])
-      ]),
-      bullets.length === 1
-        ? el("p", { text: bullets[0] })
-        : el("ul", { class: "prose-list" }, bullets.map(function (b) { return el("li", { text: b }); }))
+  function renderAbout() {
+    var about = DESK.about || {};
+    mount("about-paras", (about.paras || []).map(function (p) { return el("p", null, inline(p)); }));
+    set("about-sig", about.signature);
+
+    var specs = (DATA.specs || []).filter(function (s) { return !/^education$/i.test(s.label); });
+    mount("specs-list", specs.map(function (s) {
+      return el("div", { class: "spec" }, [el("dt", { text: s.label }), el("dd", { text: s.value })]);
+    }));
+
+    var tools = about.toolbox || [];
+    mount("toolbox", [
+      el("div", { class: "box-back" }), el("div", { class: "box-sheet" }), el("div", { class: "box-front" }),
+      tools.slice(0, NOTE_SPOTS.length).map(function (t, i) {
+        return el("div", { class: "box-note", style: "left:" + NOTE_SPOTS[i][0] + "%;top:" + NOTE_SPOTS[i][1] + "%" }, [
+          el("div", { class: "st", style: "background:" + t.color }, ART ? ART.noteIcon(t.icon) : null),
+          el("b", { text: pad(i + 1) }),
+          el("span", { text: t.title }),
+          el("small", { text: t.sub })
+        ]);
+      }),
+      el("div", { class: "box-label" }, ["Contents of", el("br"), "the toolbox"])
     ]);
   }
 
-  function renderExperience() {
-    var posts = flatPosts();
-    var items = posts.map(function (p, i) {
-      var span = duration(p.period);
-      return el("article", { class: "ckpt" + (i === 0 ? " is-latest" : "") }, [
-        el("div", { class: "ckpt-meta" }, [
-          el("span", { class: "ckpt-code", text: "ckpt-" + pad(posts.length - i) + (i === 0 ? " · latest" : "") }),
-          el("span", { text: p.period + (span ? " · " + span : "") }),
-          el("span", { class: "place", text: p.place })
-        ]),
-        ckptBody(p.role + (p.intern ? ", Intern" : ""), p.org, p.bullets, p.logo),
-        el("div", { class: "ckpt-tags" }, p.tags.map(function (t) { return el("span", { text: t }); }))
-      ]);
-    });
+  /* ── numbered tiles ───────────────────────────────────────────────────── */
 
-    var edu = DATA.education;
-    if (edu) {
-      items.push(el("article", { class: "ckpt" }, [
-        el("div", { class: "ckpt-meta" }, [
-          el("span", { class: "ckpt-code", text: "ckpt-00 · init" }),
-          el("span", { text: edu.period }),
-          el("span", { class: "place", text: edu.place })
-        ]),
-        ckptBody(edu.degree, edu.school, edu.summary ? [edu.summary] : [], edu.logo),
-        el("div", { class: "ckpt-tags" })
-      ]));
-    }
-    mount("exp-list", items);
-  }
-
-  /* ── 02 · eval ────────────────────────────────────────────────────────── */
-
-  function artPanel(name) {
-    var drawing = ART && name ? ART.figure(name) : null;
-    return drawing ? el("figure", { class: "art" }, drawing) : null;
-  }
-
-  function renderWork() {
-    mount("work-list", (DATA.heroProjects || []).map(function (h) {
-      /* A project earns a case-study link by having a caseStudy block. No
-         block, no link — depth can be added one project at a time. */
-      var hasCase = h.caseStudy && h.slug;
-      var actions = [];
-      if (hasCase) {
-        actions.push(el("a", {
-          class: "btn btn-accent btn-sm", href: "case.html?p=" + encodeURIComponent(h.slug),
-          text: "Read the case study →"
-        }));
-      }
-      if (h.linkHref) {
-        actions.push(el("a", {
-          class: "btn btn-sm " + (hasCase ? "btn-line" : "btn-accent"),
-          href: h.linkHref, target: "_blank", rel: "noopener", text: h.linkLabel || "Visit ↗"
-        }));
-      }
-      if (h.note) actions.push(el("span", { class: "eval-note", text: h.note }));
-
-      return el("article", { class: "eval" }, [
-        el("div", { class: "eval-main" }, [
-          el("span", { class: "eval-kicker", text: h.kicker }),
-          el("h3", { class: "eval-title", text: h.title }),
-          (h.paras || []).map(function (p) { return el("p", { class: "eval-para", text: p }); }),
-          (h.tags || []).length ? el("div", { class: "eval-stack", text: h.tags.join(" · ") }) : null,
-          actions.length ? el("div", { class: "eval-actions" }, actions) : null
-        ]),
-        el("div", { class: "eval-side" }, [
-          artPanel(h.art),
-          (h.metrics || []).length ? el("div", { class: "eval-metrics" }, h.metrics.map(function (m) {
-            return el("div", { class: "metric" }, [
-              el("div", { class: "metric-value", text: m.value }),
-              el("div", { class: "metric-label", text: m.label })
-            ]);
-          })) : null
+  function renderTiles() {
+    mount("tiles", (DESK.tiles || []).map(function (t, i) {
+      var tone = t.color === "paper" ? " is-paper" : t.color === "ink" ? " is-ink" : "";
+      var attrs = linkAttrs(target(t), { class: "tile" + tone });
+      if (!tone) attrs.style = "background:" + t.color;
+      return el("a", attrs, [
+        ART ? ART.tileIcon(t.icon) : null,
+        el("div", { class: "no" }, [pad(i + 1), el("small", { text: t.kind })]),
+        el("div", { class: "bt" }, [
+          el("div", null, [el("h3", { text: t.title }), el("div", { class: "sub", text: t.sub })]),
+          el("span", { class: "go", text: "→" })
         ])
       ]);
     }));
   }
 
-  /* ── 03 · ablations ───────────────────────────────────────────────────── */
+  /* ── experience ───────────────────────────────────────────────────────── */
 
-  function renderProjects() {
-    mount("project-rows", (DATA.projects || []).map(function (p, i) {
-      return el("div", { class: "abl-row" }, [
-        el("span", { class: "abl-run" }, [
-          ART && ART.icon(p.icon) ? el("span", { class: "icon-tile" }, ART.icon(p.icon)) : null,
-          el("span", { class: "abl-num", text: "r-" + pad(i + 1) })
-        ]),
-        el("div", { class: "abl-proj" }, [
-          el("span", { class: "abl-title", text: p.title }),
-          el("span", { class: "abl-detail", text: p.detail })
-        ]),
-        el("span", { class: "abl-stack", text: p.stack }),
-        el("span", { class: "abl-result", text: p.metric }),
-        p.link
-          ? el("a", { class: "abl-link", href: p.link, target: "_blank", rel: "noopener", text: (p.linkLabel || "Open") + " ↗" })
-          : el("span")
+  function renderStats() {
+    mount("stats", (DATA.stats || []).map(function (s) {
+      return el("div", { class: "proof-item" }, [
+        el("b", null, [s.value, s.small ? el("small", { text: s.small }) : null, s.accent || ""]),
+        el("span", { text: s.label })
       ]);
     }));
   }
 
-  /* ── 04 · weights ─────────────────────────────────────────────────────── */
+  function logoTile(src, org) {
+    if (!src) return null;
+    return el("span", { class: "logo-tile" }, el("img", { src: src, alt: org + " logo", width: 36, height: 36, loading: "lazy" }));
+  }
 
-  function renderSpecs() {
-    var specs = (DATA.specs || []).filter(function (s) {
-      return !(DATA.education && /^education$/i.test(s.label));
+  function renderExperience() {
+    var cards = flatPosts().map(function (p) {
+      var live = /present|now|current/i.test(p.period || "");
+      var span = duration(p.period);
+      return el("article", { class: "job" + (live ? " is-now" : "") }, [
+        live ? el("span", { class: "flag", text: "CURRENT" }) : null,
+        el("div", { class: "job-head" }, [
+          logoTile(p.logo, p.org),
+          el("div", null, [
+            el("div", { class: "eyebrow", text: p.org + (p.type ? " · " + p.type : "") }),
+            el("h3", { text: p.role })
+          ])
+        ]),
+        el("div", { class: "job-when", text: p.period + (span ? " · " + span : "") + (p.place ? " · " + p.place : "") }),
+        el("ul", null, p.bullets.map(function (b) { return el("li", { text: b }); })),
+        p.tags.length ? el("div", { class: "job-tags" }, p.tags.map(function (t) { return el("span", { text: t }); })) : null
+      ]);
     });
-    mount("specs-list", specs.map(function (s) {
-      return el("div", { class: "weight" }, [
-        el("dt", { text: s.label }),
-        el("dd", { text: s.value })
-      ]);
-    }));
-  }
-
-  /* ── 05 · logs ────────────────────────────────────────────────────────── */
-
-  function renderNotes() {
-    mount("notes-grid", (DATA.notes || []).map(function (n, i) {
-      var tags = (n.tags || []).slice(0, 2).join(", ");
-      return el("a", { class: "log", href: noteHref(n, i) }, [
-        el("span", { class: "log-label" }, [
-          n.status || "Note",
-          tags ? el("span", { class: "tags", text: " · " + tags }) : null
+    var edu = DATA.education;
+    if (edu) {
+      cards.push(el("article", { class: "job is-edu" }, [
+        el("div", { class: "job-head" }, [
+          logoTile(edu.logo, edu.school),
+          el("div", null, [el("div", { class: "eyebrow", text: edu.school }), el("h3", { text: edu.degree })])
         ]),
-        el("span", { class: "log-title", text: n.title }),
-        el("span", { class: "log-summary", text: n.summary }),
-        el("span", { class: "log-more", text: "Read the note →" })
-      ]);
+        el("div", { class: "job-when", text: edu.period + (edu.place ? " · " + edu.place : "") }),
+        edu.summary ? el("p", { text: edu.summary }) : null
+      ]));
+    }
+    mount("exp-list", cards);
+  }
+
+  /* ── FAQ ──────────────────────────────────────────────────────────────── */
+
+  function renderFaq() {
+    var faq = DESK.faq || [];
+    if (!faq.length) {
+      var section = document.getElementById("faq");
+      if (section) section.remove();
+      return;
+    }
+    mount("faq-list", faq.map(function (f, i) {
+      return el("details", i === 0 ? { open: "" } : null, [el("summary", { text: f.q }), el("p", null, inline(f.a))]);
     }));
   }
 
-  /* ── 06 · inference: ask about me ─────────────────────────────────────── */
+  /* ── ask about me ─────────────────────────────────────────────────────── */
 
   function renderAsk() {
     var offline = window.PortfolioAsk.create(DATA);
@@ -440,7 +342,7 @@
       if (!messages.length) children.push(el("div", { class: "ask-empty", text: ASK_EMPTY }));
       messages.forEach(function (m) {
         children.push(el("div", { class: "msg " + (m.role === "user" ? "is-user" : "is-bot") }, [
-          el("span", { class: "msg-who", text: m.role === "user" ? "you" : "model" }),
+          el("span", { class: "msg-who", text: m.role === "user" ? "you" : "me" }),
           el("div", { class: "msg-body", text: m.text })
         ]));
       });
@@ -489,11 +391,13 @@
     draw(false);
   }
 
-  /* ── 07 · serve: contact ──────────────────────────────────────────────── */
+  /* ── contact ──────────────────────────────────────────────────────────── */
 
   function renderContact() {
     var contact = DATA.contact || {};
-    mount("contact-heading", window.DOM.accentTail(contact.heading, contact.headingAccent));
+    var heading = window.DOM.accentTail(contact.heading, contact.headingAccent);
+    if (heading.length === 2) heading[1].className = "pix";
+    mount("contact-heading", heading);
     set("contact-body", contact.body);
 
     var availability = document.getElementById("contact-availability");
@@ -502,12 +406,35 @@
       else availability.remove();
     }
 
+    set("contact-email", PROFILE.email);
+    var copy = document.getElementById("copy-email");
+    if (copy) {
+      copy.addEventListener("click", function () {
+        var done = function () {
+          copy.textContent = "Copied ✓";
+          window.setTimeout(function () { copy.textContent = "Copy email"; }, 1600);
+        };
+        var select = function () {
+          var range = document.createRange();
+          range.selectNodeContents(document.getElementById("contact-email"));
+          var sel = window.getSelection();
+          sel.removeAllRanges();
+          sel.addRange(range);
+          copy.textContent = "Selected, press Ctrl+C";
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(PROFILE.email || "").then(done, select);
+        } else {
+          select();
+        }
+      });
+    }
+
     var user = PROFILE.githubUser || String(PROFILE.github || "").split("/").filter(Boolean).pop();
     mount("contact-links", [
-      PROFILE.email ? el("a", { href: "mailto:" + PROFILE.email, text: PROFILE.email }) : null,
-      PROFILE.phone ? el("a", { href: "tel:" + String(PROFILE.phone).replace(/\s/g, ""), text: PROFILE.phone }) : null,
-      PROFILE.github ? el("a", { href: PROFILE.github, target: "_blank", rel: "noopener", text: "github.com/" + user }) : null,
-      PROFILE.linkedin ? el("a", { href: PROFILE.linkedin, target: "_blank", rel: "noopener", text: "LinkedIn" }) : null
+      PROFILE.github ? el("a", { href: PROFILE.github, target: "_blank", rel: "noopener", text: "github.com/" + user + " ↗" }) : null,
+      PROFILE.linkedin ? el("a", { href: PROFILE.linkedin, target: "_blank", rel: "noopener", text: "LinkedIn ↗" }) : null,
+      PROFILE.resumeUrl ? el("a", { href: PROFILE.resumeUrl, target: "_blank", rel: "noopener", text: "Resume ↗" }) : null
     ]);
 
     var form = document.getElementById("contact-form");
@@ -584,6 +511,25 @@
   }
 
   function renderFooter() {
+    var notes = (DATA.notes || []).slice(0, 4);
+    var work = (DESK.folders || []).filter(function (f) { return !isExternal(f.href) && f.href !== "#archive"; }).slice(0, 4);
+    function col(label, links) {
+      return el("div", null, [el("div", { class: "eyebrow", text: label }), links]);
+    }
+    mount("foot-cols", [
+      el("div", { class: "foot-brand" }, [
+        el("b", { text: PROFILE.name }),
+        el("p", { text: PROFILE.summary })
+      ]),
+      col("Work", work.map(function (f) { return el("a", { href: target(f), text: f.title }); })),
+      col("Writing", notes.map(function (n, i) { return el("a", { href: (n.href || "blog.html") + "?note=" + i, text: n.title }); })),
+      col("Elsewhere", [
+        PROFILE.github ? el("a", { href: PROFILE.github, target: "_blank", rel: "noopener", text: "GitHub" }) : null,
+        PROFILE.linkedin ? el("a", { href: PROFILE.linkedin, target: "_blank", rel: "noopener", text: "LinkedIn" }) : null,
+        PROFILE.resumeUrl ? el("a", { href: PROFILE.resumeUrl, target: "_blank", rel: "noopener", text: "Resume" }) : null,
+        PROFILE.email ? el("a", { href: "mailto:" + PROFILE.email, text: "Email" }) : null
+      ])
+    ]);
     var place = (PROFILE.kicker || []).slice(-1)[0];
     set("foot-credit", "© " + new Date().getFullYear() + " " + (PROFILE.name || "") + (place ? " · " + place : ""));
   }
@@ -621,34 +567,33 @@
     update();
   }
 
-  /* Which blocks rise into view. Grouped so each list staggers from its own
-     first item rather than continuing a count from the section above. */
   function revealSections() {
     window.DOM.reveal([
       ".hero-copy > *",
-      ".loss",
-      ".stats .stat",
+      ".marks",
       ".sec-head",
-      ".ckpt",
-      ".eval",
-      ".art",
-      ".abl-row",
-      ".weight",
-      ".log",
+      ".fcard",
+      ".arow",
+      ".about-copy", ".toolbox",
+      ".tile",
+      ".proof", ".job",
       ".ask",
-      ".serve-copy", ".serve-form"
+      ".faq > *",
+      ".closing"
     ]);
   }
 
+  renderAnnounce();
   renderTopbar();
   renderHero();
-  renderLoss();
+  renderStrip();
+  renderFolders();
+  renderArchive();
+  renderAbout();
+  renderTiles();
   renderStats();
   renderExperience();
-  renderWork();
-  renderProjects();
-  renderSpecs();
-  renderNotes();
+  renderFaq();
   renderAsk();
   renderContact();
   renderFooter();

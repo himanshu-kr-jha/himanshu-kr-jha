@@ -23,12 +23,12 @@
      "not in the dossier". */
   var STOP = ("a about above actually after again against all also am an and any anything are aren area areas as at "
     + "be because been before being below best between both build building built but by "
-    + "can cannot could couldn currently day days did didn do does doesn doing done don down during "
+    + "can cannot could couldn current currently day days did didn do does doesn doing done don down during "
     + "each ever few field fields first for from further general had hadn has hasn have haven having he her here hers herself "
     + "him himself himanshu his how i if in into is isn it its itself jha just kind know knows "
     + "kumar last late lately latest later like list made main mainly make many me more most mostly much must my myself "
     + "new newest next no nor not notable now nowadays of off old on once one only or other ought our ours out over own "
-    + "page particular please post posts project projects really recent recently right same shipped should show side site skill skills so some something sort specific stuff "
+    + "job jobs position role roles page particular please post posts project projects really recent recently right same shipped should show side site skill skills so some something sort specific stuff "
     + "stack such tech technologies tell than that the their theirs them themselves then there thing things "
     + "these they this those three through time to today too two type under until up us use used uses using very "
     + "was wasn we were weren what when where which while who whom why will with won work "
@@ -87,7 +87,7 @@
       name: "experience",
       rules: [
         [/\b(cognecto|accenture|intern|experience|career|employ|previous|past role|worked at|works at|working at|currently)/, 2],
-        [/\b(role|job|compan|team|position|responsib)/, 1]
+        [/\b(role|job|compan|team\b|position|responsib)/, 1]
       ]
     },
     {
@@ -153,6 +153,11 @@
     }
     if (start < s.length) out.push(s.slice(start).trim());
     return out.filter(Boolean);
+  }
+
+  /* Note bodies may hold headings, lists and tables as well as paragraphs. */
+  function noteText(block) {
+    return window.DOM && window.DOM.blockText ? window.DOM.blockText(block) : String(block || "");
   }
 
   function firstSentence(text) {
@@ -242,7 +247,7 @@
     (data.notes || []).forEach(function (n, i) {
       records.notes.push({
         title: n.title,
-        terms: [n.title, n.summary, (n.tags || []).join(" "), (n.body || []).join(" ")].join(" "),
+        terms: [n.title, n.summary, (n.tags || []).join(" "), (n.body || []).map(noteText).join(" ")].join(" "),
         order: i,
         index: i,
         item: n
@@ -381,7 +386,7 @@
     if (hits.length === 1 || decisive || hits[0].score >= 3) {
       var n = hits[0].record.item;
       return "He has a note called \"" + n.title + "\" (" + (n.status || "Draft") + "). "
-        + n.summary + " " + firstSentence((n.body || [])[0] || "");
+        + n.summary + " " + firstSentence(noteText((n.body || [])[0]));
     }
     var titles = hits.slice(0, 3).map(function (h) { return "\"" + h.record.item.title + "\""; });
     return "There " + (titles.length === 1 ? "is a note" : "are notes") + " on this page on "
@@ -445,12 +450,11 @@
       if (name === "contact") {
         return (ctx.data.contact || {}).body + " The best way to reach him is "
           + profile.email + (profile.phone ? ", or " + profile.phone : "")
-          + ". His resume PDF is linked at the top-left of this page.";
+          + ". His resume PDF is linked at the top-right of this page.";
       }
 
       if (name === "github") {
-        return "His code is at " + profile.github + " (@" + profile.githubUser + "), and the contribution "
-          + "graph is embedded further down this page. Public repositories include "
+        return "His code is at " + profile.github + " (@" + profile.githubUser + "). Public repositories include "
           + join((ctx.data.projects || []).filter(function (p) {
             return /github\.com/.test(p.link);
           }).slice(0, 3).map(function (p) { return p.title; })) + ".";

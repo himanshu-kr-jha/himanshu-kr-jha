@@ -45,6 +45,21 @@ function loadRefusal() {
   return value;
 }
 
+/* Same projection as blockText in assets/dom.js: a note body block as prose. */
+function blockText(block) {
+  const strip = (t) => String(t || "").replace(/`([^`]+)`/g, "$1").replace(/\*\*([^*]+)\*\*/g, "$1");
+  if (typeof block === "string") return strip(block);
+  if (!block || typeof block !== "object") return "";
+  if (block.h) return strip(block.h);
+  if (block.list) return block.list.map(strip).join(" ");
+  if (block.table) {
+    const head = block.table.head || [];
+    return (block.table.rows || []).map((row) =>
+      row.map((cell, c) => (head[c] ? `${strip(head[c])}: ` : "") + strip(cell)).join(", ") + ".").join(" ");
+  }
+  return "";
+}
+
 function section(title, lines) {
   const body = lines.filter(Boolean);
   return body.length ? `## ${title}\n${body.join("\n")}` : "";
@@ -124,7 +139,7 @@ function buildDossier(data) {
     out.push(section(`Writing — ${n.title} (${n.status})`, [
       `Summary: ${n.summary}`,
       (n.tags || []).length ? `Topics: ${n.tags.join(", ")}` : "",
-      ...(n.body || [])
+      ...(n.body || []).map(blockText)
     ]));
   });
 
