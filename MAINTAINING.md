@@ -1,13 +1,18 @@
 # Maintaining this portfolio
 
 Almost everything you'll ever change lives in one file:
-**`assets/portfolio-data.js`**. Edit it, commit, push. GitHub Pages does the
-rest. There is no build step, no dependencies, and nothing to install.
+**`assets/portfolio-data.js`**. Edit it, run `node tools/build-pages.mjs --images`,
+commit, push. Netlify serves the site at himanshukumarjha.netlify.app and
+publishes a push to the branch it watches (on 28 Nov 2026 that was
+`seo/profile-and-portfolio`; check the Netlify dashboard if a push does not
+show up). Nothing to install beyond Node and Chrome.
 
 ```
 index.html          the portfolio page
 case.html           case studies      → case.html?p=<slug>
 blog.html           writing           → blog.html?note=<n>
+case-<slug>.html    one built page per case study   (tools/build-pages.mjs)
+note-<slug>.html    one built page per note         (tools/build-pages.mjs)
 index-legacy.html   your previous dark-theme portfolio, kept for reference
 
 assets/
@@ -26,7 +31,8 @@ assets/
   ask-config.js       the switch — empty means offline
 
 worker/             optional LLM backend, inert until you deploy it
-tools/              the dossier build step, only needed with the backend
+tools/              build-pages.mjs (share pages, pictures, sitemap),
+                    og-card.html (the share picture), build-dossier.mjs
 ```
 
 ## How the home page is put together
@@ -194,6 +200,32 @@ continuity that didn't happen.
 - `stats` is the four-figure row at the top of Experience.
 - Every post in `experience` is its own card, newest first, and the one with
   "present" in its period is marked CURRENT. `education` is the last card.
+
+## Share previews: run the page builder after every content change
+
+Link previews (WhatsApp, LinkedIn, X, Slack, Discord) read the raw HTML and
+never run JavaScript, so each case study and note has its own built page with
+its title, summary and a 1200 × 630 picture written in:
+
+```
+node tools/build-pages.mjs --images
+```
+
+It writes `case-<slug>.html` and `note-<slug>.html` from `case.html` and
+`blog.html`, draws the pictures into `assets/og/` from `tools/og-card.html`
+with headless Chrome, points the home page at `assets/og/home.png`, and
+rewrites `sitemap.xml`. Commit what it writes. Without `--images` it skips the
+pictures and needs no browser.
+
+- Every note needs a `slug`; it becomes its address, so don't change it once
+  the page has been shared.
+- Change the shared layout in `case.html` or `blog.html`, never in a built
+  page: the builder overwrites them, and deletes built pages whose entry is gone.
+- To see a picture before building, serve the repo and open
+  `tools/og-card.html?kind=case&key=teamup` (or `kind=note`, `kind=home`).
+- Old `case.html?p=…` and `blog.html?note=…` links keep working.
+- Platforms cache previews. To refresh one after a change, paste the URL into
+  LinkedIn's Post Inspector or Facebook's Sharing Debugger.
 
 ## Update the résumé
 

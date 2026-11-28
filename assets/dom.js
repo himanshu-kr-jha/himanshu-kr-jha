@@ -92,6 +92,24 @@
     return "";
   }
 
+  /* Where a case study or a note lives. Each has its own page, written by
+     tools/build-pages.mjs so link previews carry its title and picture. A note
+     without a slug falls back to the shared page and its index. */
+  function caseUrl(slug) {
+    return "case-" + slug + ".html";
+  }
+
+  function noteUrl(note, i) {
+    return note && note.slug ? "note-" + note.slug + ".html" : "blog.html?note=" + i;
+  }
+
+  /* A built page names its case study or note in <meta name="page-key">;
+     the shared pages fall back to the query string. */
+  function pageKey() {
+    var meta = document.querySelector('meta[name="page-key"]');
+    return meta ? meta.getAttribute("content") : null;
+  }
+
   function pad(n) { return String(n).padStart(2, "0"); }
 
   /* Months since the epoch, from a "2026.01" token. Null for anything else,
@@ -203,6 +221,7 @@
     el: el, svg: svg, pad: pad, mount: mount, append: append,
     reveal: reveal, mailtoDraft: mailtoDraft, duration: duration,
     monthIndex: monthIndex, accentTail: accentTail, shortName: shortName,
-    inline: inline, blockText: blockText
+    inline: inline, blockText: blockText,
+    caseUrl: caseUrl, noteUrl: noteUrl, pageKey: pageKey
   };
 })(window);

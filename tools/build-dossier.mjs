@@ -99,7 +99,7 @@ function buildDossier(data) {
       (study.sections || []).forEach((s) => {
         lines.push(`${s.label}: ${[...(s.paras || []), ...(s.bullets || [])].join(" ")}`);
       });
-      if (h.slug) lines.push(`Full case study on the site: case.html?p=${h.slug}`);
+      if (h.slug) lines.push(`Full case study on the site: case-${h.slug}.html`);
     }
     out.push(section(`Featured project — ${h.title}`, lines));
   });

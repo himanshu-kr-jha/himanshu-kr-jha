@@ -1,5 +1,6 @@
-/* One case-study page, selected by ?p=<slug> against the heroProjects that
-   carry a `caseStudy` block. */
+/* One case-study page. A built page (case-<slug>.html) names its project in
+   <meta name="page-key">; the shared case.html takes ?p=<slug>. Either way it
+   is matched against the heroProjects that carry a `caseStudy` block. */
 (function (window, document) {
   "use strict";
 
@@ -9,7 +10,6 @@
 
   var DATA = window.PORTFOLIO_DATA || {};
   var PROFILE = DATA.profile || {};
-  var PAGE = "case.html";
   var PROJECTS = DATA.heroProjects || [];
 
   /* Only projects with both a slug and a caseStudy are reachable. */
@@ -25,7 +25,7 @@
 
   function currentIndex() {
     try {
-      var slug = new URLSearchParams(window.location.search).get("p");
+      var slug = window.DOM.pageKey() || new URLSearchParams(window.location.search).get("p");
       for (var i = 0; i < STUDIES.length; i++) {
         if (STUDIES[i].slug === slug) return i;
       }
@@ -51,7 +51,7 @@
 
   /* Per-study SEO: canonical and Open Graph reflect the selected project. */
   (function updateSeo() {
-    var url = "https://himanshukumarjha.netlify.app/case.html?p=" + encodeURIComponent(project.slug);
+    var url = (PROFILE.siteUrl || "") + "/" + window.DOM.caseUrl(project.slug);
     var title = project.title + " | " + (PROFILE.name || "");
     function metaSet(selector, value) {
       var el = document.querySelector(selector);
@@ -128,7 +128,7 @@
   var nextLink = document.getElementById("cs-next");
   if (nextLink) {
     if (next >= 0) {
-      nextLink.setAttribute("href", PAGE + "?p=" + encodeURIComponent(STUDIES[next].slug));
+      nextLink.setAttribute("href", window.DOM.caseUrl(STUDIES[next].slug));
       set("cs-next-kicker", next === 0 ? "Back to the first case study" : "Next case study");
       set("cs-next-label", STUDIES[next].title + " →");
     } else {

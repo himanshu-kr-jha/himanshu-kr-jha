@@ -43,7 +43,7 @@
   function noteLink(prefix) {
     var notes = DATA.notes || [];
     for (var i = 0; i < notes.length; i++) {
-      if (String(notes[i].title || "").indexOf(prefix) === 0) return (notes[i].href || "blog.html") + "?note=" + i;
+      if (String(notes[i].title || "").indexOf(prefix) === 0) return window.DOM.noteUrl(notes[i], i);
     }
     return "#more";
   }
@@ -522,7 +522,7 @@
         el("p", { text: PROFILE.summary })
       ]),
       col("Work", work.map(function (f) { return el("a", { href: target(f), text: f.title }); })),
-      col("Writing", notes.map(function (n, i) { return el("a", { href: (n.href || "blog.html") + "?note=" + i, text: n.title }); })),
+      col("Writing", notes.map(function (n, i) { return el("a", { href: window.DOM.noteUrl(n, i), text: n.title }); })),
       col("Elsewhere", [
         PROFILE.github ? el("a", { href: PROFILE.github, target: "_blank", rel: "noopener", text: "GitHub" }) : null,
         PROFILE.linkedin ? el("a", { href: PROFILE.linkedin, target: "_blank", rel: "noopener", text: "LinkedIn" }) : null,

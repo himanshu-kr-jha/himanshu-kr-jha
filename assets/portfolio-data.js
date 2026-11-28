@@ -25,7 +25,10 @@ window.PORTFOLIO_DATA = {
     // phone: "+91 85951 91981",
     linkedin: "https://linkedin.com/in/himanshu-kumar-jha-software-engineer",
     github: "https://github.com/himanshu-kr-jha",
-    githubUser: "himanshu-kr-jha"
+    githubUser: "himanshu-kr-jha",
+    // Where the site is served. Share previews and the sitemap are built
+    // from it (tools/build-pages.mjs); no trailing slash.
+    siteUrl: "https://himanshukumarjha.netlify.app"
   },
 
   // The four figures in the strip under the headline. `small` trails the
@@ -69,8 +72,8 @@ window.PORTFOLIO_DATA = {
     lede: "AI engineer at **Cognecto**, New Delhi. Backend, computer vision and geospatial pipelines, carried all the way into production.",
 
     // The strip across the very top, and the badge above the headline.
-    announcement: { text: "TeamUp now runs Cognecto's working day", label: "See the project →", href: "case.html?p=teamup" },
-    badge: { text: "TeamUp is in daily use", label: "Read the case study →", href: "case.html?p=teamup" },
+    announcement: { text: "TeamUp now runs Cognecto's working day", label: "See the project →", href: "case-teamup.html" },
+    badge: { text: "TeamUp is in daily use", label: "Read the case study →", href: "case-teamup.html" },
 
     // The paper cards around the headline. The first two sit in front, the
     // last two are faded into the background. Desktop only.
@@ -99,16 +102,16 @@ window.PORTFOLIO_DATA = {
     folders: [
       { cover: "teamup", color: "sage", status: "Live at Cognecto", title: "TeamUp workspace",
         bullets: ["Chat, calls, tasks, stand-ups", "Attendance taken from the call", "One Go binary, self-hosted"],
-        meta: "**57** staff · **260** calls · **70 ms** p50", href: "case.html?p=teamup" },
+        meta: "**57** staff · **260** calls · **70 ms** p50", href: "case-teamup.html" },
       { cover: "roller", color: "sun", status: "Shadow testing", title: "Compaction-pass detection",
         bullets: ["Passes from 1 Hz GPS tracks", "Checked run by run by hand", "Per lane, per section, per day"],
-        meta: "**9 / 9** runs · distance **±1%**", href: "case.html?p=compaction-pass-detection" },
+        meta: "**9 / 9** runs · distance **±1%**", href: "case-compaction-pass-detection.html" },
       { cover: "defect", color: "pink", status: "Research", title: "Distance-independent area",
         bullets: ["Camera height, GPS, horizon", "Median of views 3–8 m away", "Fixes finished surveys too"],
         meta: "spread **34.7% → 1.6%**", note: "Why a pothole grew" },
       { cover: "voter", color: "sky", status: "Client work", title: "Voter segmentation",
         bullets: ["Deterministic geospatial engine", "Households never split", "Field app for verification"],
-        meta: "**100%** households · **4** constituencies", href: "case.html?p=voter-segmentation" },
+        meta: "**100%** households · **4** constituencies", href: "case-voter-segmentation.html" },
       { cover: "facelock", color: "teal", status: "Open source", title: "Face Lock for GNOME",
         bullets: ["Locks when a stranger sits down", "YuNet + SFace, fully offline", "No sudo, no face images kept"],
         meta: "~**20 ms** CPU per frame", href: "https://github.com/himanshu-kr-jha/face-lock", linkLabel: "GitHub", project: "Face Lock" },
@@ -165,7 +168,8 @@ window.PORTFOLIO_DATA = {
 
   // 01 · SELECTED WORK — the deep case studies.
   //
-  // `slug` gives the entry its own page at case.html?p=<slug>.
+  // `slug` gives the entry its own page at case-<slug>.html, written by
+  // tools/build-pages.mjs (case.html?p=<slug> keeps working too).
   // `caseStudy` is optional: an entry without one simply shows no link, so you
   // can add depth one project at a time. Sections render in the order written;
   // each is { label, paras[], bullets[] } and every field is optional.
@@ -312,6 +316,7 @@ window.PORTFOLIO_DATA = {
       ],
       tags: ["Python", "GeoPandas", "Shapely", "SciPy", "AWS Timestream", "AG-Grid"],
       metrics: [
+        { value: "9 / 9", label: "manual test runs matched, distance within 1%" },
         { value: "13", label: "per-pass metrics per section" },
         { value: "1 Hz", label: "GPS + ~2-min sensor feeds" }
       ],
@@ -542,6 +547,7 @@ window.PORTFOLIO_DATA = {
   notes: [
     {
       status: "Field note",
+      slug: "nine-out-of-nine",
       title: "Nine out of nine: checking a pass counter against the field notebook",
       summary: "Road rollers report GPS, not passes. How the pass-detection algorithm was rebuilt, tested against manually recorded runs, and what still has to happen before it ships.",
       href: "blog.html",
@@ -616,6 +622,7 @@ window.PORTFOLIO_DATA = {
     },
     {
       status: "Research note",
+      slug: "distance-independent-defect-area",
       title: "Why a pothole grew 43 times, and how to keep its area still",
       summary: "A detector box grows as the bike gets closer. A per-box ground-area coefficient from camera height, GPS and the horizon makes defect area independent of distance.",
       href: "blog.html",
@@ -677,6 +684,7 @@ window.PORTFOLIO_DATA = {
     },
     {
       "status": "Field note",
+      "slug": "vision-pipeline-28-to-88",
       "title": "From 28% to 88%: making a real-time vision pipeline keep up",
       "summary": "Nine changes, one GPU box, no new hardware: how a CCTV analytics pipeline went from two-minute-old frames to near real time.",
       "href": "blog.html",
@@ -1220,6 +1228,7 @@ window.PORTFOLIO_DATA = {
     },
     {
       status: "Field note",
+      slug: "model-agnostic-inference",
       title: "Making an inference platform model-agnostic",
       summary: "Why the config layer, not the code, should know which model is running.",
       href: "blog.html",
@@ -1235,6 +1244,7 @@ window.PORTFOLIO_DATA = {
     },
     {
       status: "Field note",
+      slug: "two-pipelines-one-compose-file",
       title: "Two pipelines, one Compose file",
       summary: "Real-time and batch inference in the same stack, sharing almost nothing but storage.",
       href: "blog.html",
@@ -1248,6 +1258,7 @@ window.PORTFOLIO_DATA = {
     },
     {
       status: "Paper notes",
+      slug: "threshold-wrong-by-seven-times",
       title: "The threshold that was wrong by seven times",
       summary: "One inherited number was holding back a whole branch of the model. Recalibrating it doubled its F1.",
       href: "blog.html",
