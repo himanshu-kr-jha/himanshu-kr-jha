@@ -99,7 +99,7 @@ window.PORTFOLIO_DATA = {
     folders: [
       { cover: "teamup", color: "sage", status: "Live at Cognecto", title: "TeamUp workspace",
         bullets: ["Chat, calls, tasks, stand-ups", "Attendance taken from the call", "One Go binary, self-hosted"],
-        meta: "**500** users · **70 ms** p50 · **441** commits", href: "case.html?p=teamup" },
+        meta: "**57** staff · **260** calls · **70 ms** p50", href: "case.html?p=teamup" },
       { cover: "roller", color: "sun", status: "Shadow testing", title: "Compaction-pass detection",
         bullets: ["Passes from 1 Hz GPS tracks", "Checked run by run by hand", "Per lane, per section, per day"],
         meta: "**9 / 9** runs · distance **±1%**", href: "case.html?p=compaction-pass-detection" },
@@ -177,13 +177,13 @@ window.PORTFOLIO_DATA = {
       title: "TeamUp: a self-hosted workspace for chat, calls and tasks",
       paras: [
         "A self-hosted alternative to Slack and Microsoft Teams that a company runs on its own server: channels, DMs and threads, video calls with screen share and guests, tasks and a scrum table, files, leave and holidays, stand-ups with attendance taken from the call, and AI meeting minutes. One Go binary with the React app built in.",
-        "Cognecto runs on it every day. Dozens of people across the company use it for morning stand-ups, calls and chat, HR exports attendance from it, and engineering tasks move by themselves as pull requests land in the company's GitHub and Bitbucket repos."
+        "Cognecto runs on it every day. In its first two weeks, 57 staff accounts held 260 calls, 55 people joined at least one, and the largest call had 43 people. It runs morning stand-ups, calls and chat, HR exports attendance from it, and engineering tasks move by themselves as pull requests land in the company's GitHub and Bitbucket repos."
       ],
       tags: ["Go", "React", "TypeScript", "PostgreSQL", "Redis", "LiveKit", "S3", "AWS"],
       metrics: [
-        { value: "500", label: "busy users at p50 70 ms on one 2-vCPU box" },
-        { value: "60", label: "people in calls at once, cleanly" },
-        { value: "441", label: "commits · 86 merged PRs · 59 migrations" }
+        { value: "57", label: "Cognecto staff on it, 51 in calls in the last week" },
+        { value: "260", label: "calls in its first two weeks, up to 43 people" },
+        { value: "500", label: "busy users at p50 70 ms on one 2-vCPU box (load test)" }
       ],
       note: "Proprietary · code private · demo on request",
       linkHref: "https://himanshu-kr-jha.github.io/teamup-site/",
@@ -230,7 +230,8 @@ window.PORTFOLIO_DATA = {
             label: "Outcome",
             paras: [
               "On one 2-vCPU, 8 GB machine it holds about 500 simulated busy users at a median of 70 ms, after fixes that took the same load down from 404 ms. About 60 people in calls at once ran cleanly, and 16 meetings recorded in parallel produced minutes with no cross-meeting leaks.",
-              "In daily use at Cognecto since November 2026, for stand-ups, calls, chat, tasks and attendance. Built in four months: 441 commits, 86 merged pull requests, 59 database migrations, 87 browser test files, plus an Android app and an installable web app."
+              "Live at Cognecto since 14 November 2026. By 28 November it had 57 staff accounts, all of them signed in, and 55 people had joined a call. They held 260 calls, about 370 person-hours, the largest with 43 people; posted 884 messages; and got 58 sets of AI meeting minutes. In the last of those weeks, 51 people joined a call.",
+              "Built in four months: 441 commits, 86 merged pull requests, 59 database migrations, 87 browser test files, plus an Android app and an installable web app."
             ]
           }
         ]
