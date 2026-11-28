@@ -3,9 +3,8 @@
 Almost everything you'll ever change lives in one file:
 **`assets/portfolio-data.js`**. Edit it, run `node tools/build-pages.mjs --images`,
 commit, push. Netlify serves the site at himanshukumarjha.netlify.app and
-publishes a push to the branch it watches (on 28 Nov 2026 that was
-`seo/profile-and-portfolio`; check the Netlify dashboard if a push does not
-show up). Nothing to install beyond Node and Chrome.
+publishes whatever lands on `main`, so merging a pull request is what puts a
+change live. Nothing to install beyond Node and Chrome.
 
 ```
 index.html          the portfolio page
