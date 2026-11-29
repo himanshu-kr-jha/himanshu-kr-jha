@@ -1,4 +1,5 @@
-/* One note page, selected by ?note=<index> against PORTFOLIO_DATA.notes. */
+/* One note page. A built page (note-<slug>.html) names its note in
+   <meta name="page-key">; the shared blog.html takes ?note=<index>. */
 (function (window, document) {
   "use strict";
 
@@ -9,7 +10,6 @@
   var DATA = window.PORTFOLIO_DATA || {};
   var PROFILE = DATA.profile || {};
   var NOTES = DATA.notes || [];
-  var PAGE = "blog.html";
 
   function set(id, text) {
     var node = document.getElementById(id);
@@ -18,6 +18,10 @@
   }
 
   function currentIndex() {
+    var key = window.DOM.pageKey();
+    for (var k = 0; key && k < NOTES.length; k++) {
+      if (NOTES[k].slug === key) return k;
+    }
     try {
       var q = parseInt(new URLSearchParams(window.location.search).get("note"), 10);
       if (!isNaN(q) && q >= 0 && q < NOTES.length) return q;
@@ -37,7 +41,7 @@
 
   /* Per-note SEO: canonical and Open Graph reflect the selected field note. */
   (function updateSeo() {
-    var url = "https://himanshukumarjha.netlify.app/blog.html?note=" + i;
+    var url = (PROFILE.siteUrl || "") + "/" + window.DOM.noteUrl(note, i);
     var title = (note.title || "Writing") + " | " + (PROFILE.name || "");
     function metaSet(selector, value) {
       var el = document.querySelector(selector);
@@ -94,7 +98,7 @@
   if (index) {
     if (others.length) {
       mount(index, [el("span", { class: "k", text: "More notes" })].concat(others.map(function (n) {
-        return el("a", { href: PAGE + "?note=" + n }, [
+        return el("a", { href: window.DOM.noteUrl(NOTES[n], n) }, [
           el("span", { class: "t", text: NOTES[n].title }),
           el("span", { class: "arrow", "aria-hidden": "true", text: "→" })
         ]);

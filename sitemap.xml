@@ -2,31 +2,61 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://himanshukumarjha.netlify.app/</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-11-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://himanshukumarjha.netlify.app/case.html?p=voter-segmentation</loc>
-    <lastmod>2026-11-11</lastmod>
+    <loc>https://himanshukumarjha.netlify.app/case-teamup.html</loc>
+    <lastmod>2026-11-28</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://himanshukumarjha.netlify.app/case.html?p=compaction-pass-detection</loc>
-    <lastmod>2026-11-11</lastmod>
+    <loc>https://himanshukumarjha.netlify.app/case-voter-segmentation.html</loc>
+    <lastmod>2026-11-28</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://himanshukumarjha.netlify.app/case.html?p=strength-mma</loc>
-    <lastmod>2026-11-11</lastmod>
+    <loc>https://himanshukumarjha.netlify.app/case-compaction-pass-detection.html</loc>
+    <lastmod>2026-11-28</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://himanshukumarjha.netlify.app/blog.html?note=0</loc>
-    <lastmod>2026-11-11</lastmod>
+    <loc>https://himanshukumarjha.netlify.app/note-nine-out-of-nine.html</loc>
+    <lastmod>2026-11-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://himanshukumarjha.netlify.app/note-distance-independent-defect-area.html</loc>
+    <lastmod>2026-11-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://himanshukumarjha.netlify.app/note-vision-pipeline-28-to-88.html</loc>
+    <lastmod>2026-11-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://himanshukumarjha.netlify.app/note-model-agnostic-inference.html</loc>
+    <lastmod>2026-11-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://himanshukumarjha.netlify.app/note-two-pipelines-one-compose-file.html</loc>
+    <lastmod>2026-11-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://himanshukumarjha.netlify.app/note-threshold-wrong-by-seven-times.html</loc>
+    <lastmod>2026-11-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>

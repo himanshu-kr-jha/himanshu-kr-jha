@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<!-- The share-preview picture (1200 × 630) for one page, drawn in the Desk
+     style from the same data and drawings as the site. tools/build-pages.mjs
+     serves the repo and screenshots this page once per page:
+       og-card.html?kind=home
+       og-card.html?kind=case&key=<case slug>
+       og-card.html?kind=note&key=<note slug>
+     Open it in a browser the same way to see a card before building. -->
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex">
+  <title>Share card</title>
+  <link rel="preload" href="../assets/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/vt323-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/site.css">
+  <style>
+    html, body { width: 1200px; height: 630px; overflow: hidden; margin: 0; }
+    body { background: var(--bg); }
+    .card {
+      position: relative; width: 1200px; height: 630px; overflow: hidden;
+      background: radial-gradient(ellipse 55% 70% at 72% 50%, #FFFFFF 0%, transparent 70%), var(--bg);
+    }
+    .card::before {
+      content: ""; position: absolute; inset: 0; opacity: .55;
+      background-image: radial-gradient(#DCDCE1 1px, transparent 1.3px); background-size: 22px 22px;
+      -webkit-mask: linear-gradient(90deg, transparent 0%, #000 55%); mask: linear-gradient(90deg, transparent 0%, #000 55%);
+    }
+    .copy { position: absolute; left: 72px; top: 64px; width: 640px; bottom: 64px; display: flex; flex-direction: column; gap: 20px; }
+    .copy .eyebrow { font-size: 15px; color: var(--muted); }
+    .copy .eyebrow b { color: var(--blue); font-weight: 600; }
+    .title {
+      font: 600 60px/1.02 var(--sans); letter-spacing: -.04em; color: var(--ink); text-wrap: balance;
+      display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .title .pix { font-size: 1.14em; }
+    .sum {
+      font: 400 23px/1.4 var(--sans); color: var(--ink2);
+      display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .foot { margin-top: auto; display: flex; align-items: center; gap: 14px; }
+    .foot .who { display: flex; align-items: center; gap: 10px; font: 500 19px var(--mono); color: var(--ink); white-space: nowrap; }
+    .foot .host { font: 500 15px var(--mono); color: var(--muted); white-space: nowrap; }
+    .card:not(.home) .foot .host { display: none; }
+    .pill {
+      margin-left: auto; background: #232325; color: #fff; border-radius: 14px; padding: 10px 16px 10px 10px;
+      display: flex; gap: 12px; align-items: center; box-shadow: 0 12px 28px rgba(0, 0, 0, .18); max-width: 100%;
+    }
+    .pill .k { font: 600 12px var(--mono); background: #3A3A3D; border-radius: 7px; padding: 6px 8px; white-space: nowrap; }
+    .pill b { font: 600 20px var(--sans); white-space: nowrap; }
+
+    .art { position: absolute; right: 70px; top: 50%; background: none; border: 0; overflow: visible; }
+    .art .fcard { width: 250px; transform-origin: center; box-shadow: 0 24px 50px rgba(30, 30, 40, .18); }
+    .art .tile { width: 270px; min-height: 290px; box-shadow: 0 24px 50px rgba(30, 30, 40, .18); }
+    .art .tile svg { width: 100px; height: 84px; }
+    .art .tile h3 { font-size: 26px; }
+    .art .tile .no { font-size: 42px; }
+    .art .paper-behind { position: absolute; inset: 0; transform: rotate(-9deg) translate(-26px, 12px); background: var(--panel); border-radius: 12px; box-shadow: 0 10px 28px rgba(30, 30, 40, .10); }
+
+    /* The home card: the hero itself, centred. */
+    .home .copy { left: 0; right: 0; width: auto; top: 0; bottom: 0; align-items: center; justify-content: center; text-align: center; gap: 22px; }
+    .home .title { font-size: 74px; max-width: 900px; -webkit-line-clamp: 3; }
+    .home .sum { max-width: 720px; font-size: 22px; }
+    .home .foot { margin-top: 6px; }
+    .home .paper { pointer-events: none; }
+  </style>
+</head>
+<body>
+  <div class="card" id="card"></div>
+
+  <script src="../assets/portfolio-data.js"></script>
+  <script src="../assets/dom.js"></script>
+  <script src="../assets/art.js"></script>
+  <script>
+  (function () {
+    "use strict";
+    var el = window.DOM.el;
+    var DATA = window.PORTFOLIO_DATA || {};
+    var PROFILE = DATA.profile || {};
+    var DESK = DATA.desk || {};
+    var ART = window.PortfolioArt;
+    var q = new URLSearchParams(location.search);
+    var kind = q.get("kind") || "home";
+    var key = q.get("key");
+    var host = String(PROFILE.siteUrl || "").replace(/^https?:\/\//, "");
+
+    var mark = '<svg width="26" height="21" viewBox="0 0 44 36" aria-hidden="true"><g fill="none" stroke="#262626" stroke-width="1.8"><rect x="2" y="2" width="26" height="20" rx="2"/><rect x="16" y="14" width="26" height="20" rx="2" fill="#fff"/></g><rect x="19" y="17" width="9" height="7" fill="none" stroke="#1D8FE0" stroke-width="1.8"/></svg>';
+
+    function foot(pillKey, pillValue) {
+      var who = el("span", { class: "who" });
+      who.innerHTML = mark;
+      who.appendChild(document.createTextNode(PROFILE.name || ""));
+      return el("div", { class: "foot" }, [
+        who,
+        el("span", { class: "host", text: host }),
+        pillValue ? el("div", { class: "pill" }, [el("span", { class: "k", text: pillKey }), el("b", { text: pillValue })]) : null
+      ]);
+    }
+
+    function folderFor(href) {
+      return (DESK.folders || []).filter(function (f) { return f.href === href; })[0];
+    }
+
+    function folderFigure(f, tilt) {
+      var colour = { sage: "--c-sage", sun: "--c-sun", pink: "--c-pink", sky: "--c-sky", teal: "--c-teal", lilac: "--c-lilac", peach: "--c-peach", stone: "--c-stone" }[f.color];
+      var card = el("div", { class: "fcard c-" + f.color, style: colour ? "background:var(" + colour + ")" : null }, [
+        el("div", { class: "cover" }, [el("div", { class: "tab" }), ART.cover(f.cover)]),
+        f.status ? el("span", { class: "soon", text: f.status }) : null,
+        el("h3", { text: f.title }),
+        el("ul", null, (f.bullets || []).map(function (b) { return el("li", { text: b }); })),
+        f.meta ? el("span", { class: "meta" }, window.DOM.inline(f.meta)) : null
+      ]);
+      card.style.transform = "scale(1.18) rotate(" + tilt + "deg)";
+      return el("div", { class: "art", style: "transform:translateY(-50%)" }, [el("div", { class: "paper-behind" }), card]);
+    }
+
+    function tileFigure(t, n) {
+      var tone = t.color === "paper" ? " is-paper" : t.color === "ink" ? " is-ink" : "";
+      var tile = el("div", { class: "tile" + tone, style: tone ? null : "background:" + t.color }, [
+        ART.tileIcon(t.icon),
+        el("div", { class: "no" }, [window.DOM.pad(n), el("small", { text: t.kind })]),
+        el("div", { class: "bt" }, [el("div", null, [el("h3", { text: t.title }), el("div", { class: "sub", text: t.sub })])])
+      ]);
+      tile.style.transform = "rotate(3deg)";
+      return el("div", { class: "art", style: "transform:translateY(-50%)" }, [el("div", { class: "paper-behind" }), tile]);
+    }
+
+    function words(note) {
+      var n = (note.body || []).map(window.DOM.blockText).join(" ").split(/\s+/).filter(Boolean).length;
+      return n ? "~" + Math.max(1, Math.round(n / 200)) + " min read" : "";
+    }
+
+    var card = document.getElementById("card");
+    var parts = [];
+
+    if (kind === "case") {
+      var p = (DATA.heroProjects || []).filter(function (h) { return h.slug === key; })[0] || {};
+      var study = p.caseStudy || {};
+      var m = (p.metrics || [])[0];
+      var f = folderFor(window.DOM.caseUrl(p.slug));
+      parts.push(el("div", { class: "copy" }, [
+        el("div", { class: "eyebrow" }, [el("b", { text: "Case study" }), " · " + (p.kicker || "")]),
+        el("div", { class: "title", text: p.title }),
+        el("div", { class: "sum", text: study.summary || (p.paras || [])[0] }),
+        foot(m ? m.label.split(/[,·(]/)[0].trim().slice(0, 34) : "", m ? m.value : "")
+      ]));
+      if (f) parts.push(folderFigure(f, 4));
+    } else if (kind === "note") {
+      var notes = DATA.notes || [];
+      var i = 0;
+      notes.forEach(function (x, k) { if (x.slug === key) i = k; });
+      var note = notes[i] || {};
+      var noteFolder = (DESK.folders || []).filter(function (x) { return x.note && String(note.title || "").indexOf(x.note) === 0; })[0];
+      var tileIndex = -1;
+      (DESK.tiles || []).forEach(function (t, k) { if (tileIndex < 0 && t.note && String(note.title || "").indexOf(t.note) === 0) tileIndex = k; });
+      parts.push(el("div", { class: "copy" }, [
+        el("div", { class: "eyebrow" }, [el("b", { text: note.status || "Note" }), " · " + (note.tags || []).slice(0, 3).join(" · ")]),
+        el("div", { class: "title", text: note.title }),
+        el("div", { class: "sum", text: note.summary }),
+        foot(note.status || "Note", words(note))
+      ]));
+      if (noteFolder) parts.push(folderFigure(noteFolder, 4));
+      else if (tileIndex >= 0) parts.push(tileFigure(DESK.tiles[tileIndex], tileIndex + 1));
+    } else {
+      card.classList.add("home");
+      var title = window.DOM.accentTail(PROFILE.headline, PROFILE.headlineAccent);
+      if (title.length === 2) title[1].className = "pix";
+      var papers = (DESK.papers || []).slice(0, 2).map(function (pp, n) {
+        return el("div", { class: "paper p" + (n + 1), style: n ? "right:3%;top:-34px;width:250px" : "left:3%;top:-30px;width:250px" }, [
+          el("div", { class: "eyebrow", text: pp.kicker }), el("h4", { text: pp.title }), el("p", { text: pp.body })
+        ]);
+      });
+      parts = parts.concat(papers);
+      parts.push(el("div", { class: "copy" }, [
+        el("div", { class: "title" }, title),
+        el("div", { class: "sum" }, window.DOM.inline(DESK.lede || PROFILE.pitch)),
+        foot(DESK.meter ? DESK.meter.label : "", DESK.meter ? DESK.meter.value : "")
+      ]));
+    }
+    window.DOM.mount(card, parts);
+    document.documentElement.setAttribute("data-ready", "1");
+  })();
+  </script>
+</body>
+</html>

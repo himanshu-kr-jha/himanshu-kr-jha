@@ -227,7 +227,7 @@
           link: p.linkHref || "",
           note: p.note || "",
           /* Present only when there's a page to send someone to. */
-          caseStudyUrl: (p.slug && p.caseStudy) ? "case.html?p=" + p.slug : ""
+          caseStudyUrl: (p.slug && p.caseStudy) ? "case-" + p.slug + ".html" : ""
         }
       });
     });

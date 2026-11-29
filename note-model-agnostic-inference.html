@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <!-- built by tools/build-pages.mjs from blog.html; edit that file or the data, then re-run. -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- share: tools/build-pages.mjs rewrites this block on every built page -->
+  <title>Making an inference platform model-agnostic | Himanshu Kumar Jha</title>
+  <meta name="description" content="Why the config layer, not the code, should know which model is running.">
+  <meta name="author" content="Himanshu Kumar Jha">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="page-key" content="model-agnostic-inference">
+  <link rel="canonical" href="https://himanshukumarjha.netlify.app/note-model-agnostic-inference.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Himanshu Kumar Jha">
+  <meta property="og:title" content="Making an inference platform model-agnostic | Himanshu Kumar Jha">
+  <meta property="og:description" content="Why the config layer, not the code, should know which model is running.">
+  <meta property="og:url" content="https://himanshukumarjha.netlify.app/note-model-agnostic-inference.html">
+  <meta property="og:image" content="https://himanshukumarjha.netlify.app/assets/og/note-model-agnostic-inference.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Making an inference platform model-agnostic: a note by Himanshu Kumar Jha">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@himanshukrjhaa">
+  <meta name="twitter:title" content="Making an inference platform model-agnostic | Himanshu Kumar Jha">
+  <meta name="twitter:description" content="Why the config layer, not the code, should know which model is running.">
+  <meta name="twitter:image" content="https://himanshukumarjha.netlify.app/assets/og/note-model-agnostic-inference.png">
+  <!-- /share -->
+  <meta name="theme-color" content="#F6F6F7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111113" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="logo-color.svg">
+  <script src="assets/theme.js"></script>
+  <link rel="preload" href="assets/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="wrap topbar-inner subbar-inner">
+      <a class="back" href="index.html#writing">← All field notes</a>
+      <a class="brand-name" href="index.html" id="brand-name">Himanshu Kumar Jha</a>
+      <button type="button" class="theme-btn" data-theme-toggle aria-label="Switch colour theme">
+        <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"></path></svg>
+        <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+        <span class="sr" data-theme-label>Dark</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" class="wrap note page-end">
+    <noscript>
+      <p class="noscript-note">These notes are drawn from <code>assets/portfolio-data.js</code> in the browser.
+        Enable JavaScript, or read the summaries on the <a href="index.html#writing">portfolio</a>.</p>
+    </noscript>
+
+    <article class="note-article">
+      <div class="note-meta"><span id="note-code"></span><span id="note-tags"></span></div>
+      <h1 class="note-title" id="note-title"></h1>
+      <p class="note-lede" id="note-lede"></p>
+      <div class="byline"><span id="note-by"></span><span id="note-read"></span></div>
+      <div class="note-body" id="note-paragraphs"></div>
+    </article>
+
+    <section class="note-end">
+      <div class="reply">
+        <div class="reply-copy">
+          <span>Thoughts on this, or a similar problem of your own?</span>
+          <span class="mail-fallback" id="note-reply-note"></span>
+        </div>
+        <a class="btn btn-accent btn-sm" id="note-reply" href="#">Reply by email</a>
+      </div>
+      <nav class="more-notes" id="note-index" aria-label="More notes"></nav>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-inner">
+      <span id="foot-credit"></span>
+      <a href="index.html">Portfolio</a>
+    </div>
+  </footer>
+
+  <script src="assets/portfolio-data.js"></script>
+  <script src="assets/dom.js"></script>
+  <script src="assets/blog.js"></script>
+</body>
+
+</html>
